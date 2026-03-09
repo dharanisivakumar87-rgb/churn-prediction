@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment &amp; Contract</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020d12;
+            --card: #071a22;
+            --border: #0e3040;
+            --accent: #00d4d4;
+            --accent2: #00a8cc;
+            --text: #d0f0f5;
+            --muted: #ffffff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 2rem;
+            background-image:
+                radial-gradient(ellipse at 80% 20%, rgba(0,212,212,0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at 20% 80%, rgba(0,168,204,0.05) 0%, transparent 50%);
+        }
+        .wrapper { width: 100%; max-width: 680px; }
+
+        .steps { display: flex; align-items: center; margin-bottom: 2rem; }
+        .step { display: flex; align-items: center; gap: 0.5rem; font-family: 'DM Mono', monospace; font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
+        .step-num { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 800; }
+        .step.done .step-num  { background: rgba(0,212,212,0.12); color: var(--accent); border: 1px solid rgba(0,212,212,0.3); }
+        .step.done .step-label { color: #ffffff; }
+        .step.active .step-num { background: rgba(0,168,204,0.15); color: var(--accent2); border: 1px solid rgba(0,168,204,0.4); }
+        .step.active .step-label { color: var(--accent2); }
+        .step-line { flex: 1; height: 1px; background: var(--border); margin: 0 0.8rem; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+        }
+        .card-header { margin-bottom: 2rem; }
+        .card-header h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+        .card-header p { font-family: 'DM Mono', monospace; font-size: 0.9rem; color: #ffffff; margin-top: 0.4rem; font-weight: 600; }
+
+        .field { margin-bottom: 1.4rem; }
+        .field label { display: block; font-family: 'DM Mono', monospace; font-size: 0.85rem; letter-spacing: 0.15em; text-transform: uppercase; color: #ffffff; margin-bottom: 0.5rem; font-weight: 800; }
+        .field input {
+            width: 100%; background: #030f17; border: 1px solid var(--border);
+            color: var(--text); padding: 0.85rem 1rem; border-radius: 12px;
+            font-family: 'Syne', sans-serif; font-size: 1.05rem; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s; appearance: none; font-weight: 600;
+        }
+        .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,212,0.08); }
+
+        .input-wrap { position: relative; }
+        .input-prefix { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-family: 'DM Mono', monospace; font-size: 0.9rem; color: #ffffff; font-weight: 700; }
+        .input-wrap input { padding-left: 2rem; }
+
+        .charges-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        .chip-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+        .pay-group  { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+        .chip-option, .pay-option { position: relative; }
+        .chip-option input[type="radio"],
+        .pay-option  input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+
+        .chip-option label {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 0.8rem 0.5rem; background: #030f17; border: 1px solid var(--border);
+            border-radius: 12px; cursor: pointer; transition: all 0.2s; text-align: center;
+            color: #ffffff; gap: 0.5rem; letter-spacing: 0; text-transform: none;
+        }
+        .chip-option label .chip-icon { font-size: 1.8rem; }
+        .chip-option label .chip-text { font-family: 'DM Mono', monospace; font-size: 0.85rem; font-weight: 700; color: #ffffff; }
+        .chip-option input:checked + label { border-color: rgba(0,168,204,0.5); background: rgba(0,168,204,0.08); color: var(--accent2); }
+        .chip-option input:checked + label .chip-text { color: var(--accent2); }
+
+        .pay-option label {
+            display: flex; align-items: center; gap: 0.7rem;
+            padding: 0.85rem 1rem; background: #030f17; border: 1px solid var(--border);
+            border-radius: 12px; cursor: pointer; transition: all 0.2s;
+            color: #ffffff; font-size: 0.95rem; font-weight: 700; letter-spacing: 0; text-transform: none;
+        }
+        .pay-option label .pay-icon { font-size: 1.3rem; flex-shrink: 0; }
+        .pay-option input:checked + label { border-color: rgba(0,168,204,0.5); background: rgba(0,168,204,0.08); color: var(--accent2); }
+
+        .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+        .submit-btn {
+            width: 100%; padding: 1rem;
+            background: linear-gradient(135deg, rgba(0,168,204,0.15), rgba(0,212,212,0.08));
+            border: 1px solid rgba(0,168,204,0.35);
+            color: var(--accent2); border-radius: 12px;
+            font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .submit-btn:hover { border-color: var(--accent2); box-shadow: 0 0 20px rgba(0,168,204,0.15); transform: translateY(-1px); }
+        .submit-btn:active { transform: translateY(0); }
+
+        @media (max-width: 480px) {
+            .charges-row { grid-template-columns: 1fr; }
+            .chip-group   { grid-template-columns: 1fr; }
+            .pay-group    { grid-template-columns: 1fr; }
+            .card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="steps">
+        <div class="step done">
+            <div class="step-num">&#10003;</div>
+            <span class="step-label">Basic Info</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step active">
+            <div class="step-num">2</div>
+            <span class="step-label">Payment &amp; Contract</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Payment &amp; Contract</h2>
+            <p>Step 2 of 2 &middot; Final details before prediction</p>
+        </div>
+        <form action="/predict" method="post" autocomplete="off">
+            <div class="field">
+                <label>Contract Type</label>
+                <div class="chip-group">
+                    <div class="chip-option">
+                        <input type="radio" name="Contract" id="c1" value="Month-to-month" required>
+                        <label for="c1"><span class="chip-icon">&#128197;</span><span class="chip-text">Month-to-month</span></label>
+                    </div>
+                    <div class="chip-option">
+                        <input type="radio" name="Contract" id="c2" value="One year">
+                        <label for="c2"><span class="chip-icon">&#128198;</span><span class="chip-text">One Year</span></label>
+                    </div>
+                    <div class="chip-option">
+                        <input type="radio" name="Contract" id="c3" value="Two year">
+                        <label for="c3"><span class="chip-icon">&#128467;</span><span class="chip-text">Two Year</span></label>
+                    </div>
+                </div>
+            </div>
+            <div class="field">
+                <label>Payment Method</label>
+                <div class="pay-group">
+                    <div class="pay-option">
+                        <input type="radio" name="PaymentMethod" id="p1" value="Electronic check" required>
+                        <label for="p1"><span class="pay-icon">&#9889;</span> Electronic Check</label>
+                    </div>
+                    <div class="pay-option">
+                        <input type="radio" name="PaymentMethod" id="p2" value="Mailed check">
+                        <label for="p2"><span class="pay-icon">&#9993;</span> Mailed Check</label>
+                    </div>
+                    <div class="pay-option">
+                        <input type="radio" name="PaymentMethod" id="p3" value="Bank transfer">
+                        <label for="p3"><span class="pay-icon">&#127970;</span> Bank Transfer</label>
+                    </div>
+                    <div class="pay-option">
+                        <input type="radio" name="PaymentMethod" id="p4" value="Credit card">
+                        <label for="p4"><span class="pay-icon">&#128179;</span> Credit Card</label>
+                    </div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="charges-row">
+                <div class="field">
+                    <label>Monthly Charges</label>
+                    <div class="input-wrap">
+                        <span class="input-prefix">$</span>
+                        <input type="number" step="0.01" name="MonthlyCharges" placeholder="0.00" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Total Charges</label>
+                    <div class="input-wrap">
+                        <span class="input-prefix">$</span>
+                        <input type="number" step="0.01" name="TotalCharges" placeholder="0.00" required>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="submit-btn">&#128269; Predict Churn Risk</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

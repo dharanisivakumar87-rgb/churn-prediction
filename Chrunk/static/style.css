@@ -1,0 +1,222 @@
+/* ================= Body (default) ================= */
+body {
+    background-image: url(step3.jpg);
+    background-repeat: no-repeat;
+    background-size: cover;
+    backdrop-filter: blur(6px);
+    font-size: 22px;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 80px;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* ================= Dynamic Backgrounds ================= */
+body.churn {
+    background: linear-gradient(135deg, #ff4b4b, #b30000);
+}
+
+body.not-churn {
+    background: linear-gradient(135deg, #4bcd4b, #054b23);
+}
+
+/* ================= Page Wrapper ================= */
+.page-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 60px;
+}
+
+/* ================= Titles ================= */
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: white;
+    font-size: 46px;
+    font-weight: bold;
+}
+
+/* ================= Form Container ================= */
+form {
+    background-color: white;
+    padding: 40px 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    width: 360px;
+}
+
+/* ================= Labels ================= */
+label {
+    display: block;
+    margin-top: 14px;
+    font-weight: 800;
+    color: #333;
+}
+
+/* ================= Inputs & Select ================= */
+input, select {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 17px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #4CAF50;
+}
+
+/* ================= Buttons ================= */
+button {
+    margin-top: 24px;
+    padding: 12px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 19px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #43a047;
+}
+
+/* ================= Result Page ================= */
+.result-box {
+    color: whitesmoke;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    width: 420px;
+    text-align: center;
+}
+
+.prediction {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+body.churn .prediction {
+    color: #ffffff;
+}
+
+body.not-churn .prediction {
+    color: #1b5e20;
+}
+
+.probability {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+
+/* ================= Back Button ================= */
+.back-btn {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 12px 26px;
+    background-color: rgba(0,0,0,0.35);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.back-btn:hover {
+    background-color: rgba(0,0,0,0.55);
+}
+
+/* ================= Top Button Area ================= */
+.top-actions {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* ================= NUMBER STYLES ================= */
+
+input[type="number"] {
+    font-family: 'Courier New', 'Lucida Console', 'Consolas', monospace;
+    font-size: 19px;
+    font-weight: 700;
+    color: #1a6b3c;
+    letter-spacing: 0.06em;
+}
+
+input[type="number"]::placeholder {
+    font-family: 'Courier New', monospace;
+    font-weight: 400;
+    color: #aaa;
+    letter-spacing: 0.03em;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    appearance: textfield;
+}
+
+.probability {
+    font-family: 'Courier New', 'Lucida Console', monospace;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+}
+
+.stat-number {
+    font-family: 'Courier New', 'Lucida Console', monospace;
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+}
+
+.churn-percent {
+    font-family: 'Courier New', 'Lucida Console', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+}
+
+.num {
+    font-family: 'Courier New', 'Lucida Console', monospace;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+
+/* ===================================================== */
+/* ================= LOGIN PAGE SUPPORT ================= */
+/* ===================================================== */
+
+/* Login page center alignment */
+.login-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 60px;
+}
+
+/* Login title white color override */
+.login-container h2 {
+    color: white;
+}

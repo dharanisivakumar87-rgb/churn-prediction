@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Churn Prediction Result</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020d12;
+            --card: #071a22;
+            --border: #0e3040;
+            --accent: #00d4d4;
+            --text: #d0f0f5;
+            --muted: #3a7a8a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 2rem;
+        }
+        body.churn {
+            background-image: radial-gradient(ellipse at 50% 30%, rgba(255,59,92,0.1) 0%, transparent 60%);
+        }
+        body.not_churn {
+            background-image: radial-gradient(ellipse at 50% 30%, rgba(0,212,212,0.08) 0%, transparent 60%);
+        }
+        .wrapper { width: 100%; max-width: 460px; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            position: relative; overflow: hidden; text-align: center;
+        }
+        .card.churn::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, #ff3b5c, transparent);
+        }
+        .card.not_churn::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, #00d4d4, transparent);
+        }
+        .status-icon { font-size: 3.5rem; margin-bottom: 1rem; display: block; }
+        .result-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.88rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        /* All 3 labels — accent cyan + white gradient mix */
+        .result-label {
+            background: linear-gradient(90deg, #00d4d4, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-text {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+        }
+        .churn .result-text { color: #ff3b5c; }
+        .not_churn .result-text { color: #00d4d4; }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border-radius: 100px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        .churn .risk-badge {
+            background: rgba(255,59,92,0.15);
+            color: #ff3b5c;
+            border: 1px solid rgba(255,59,92,0.3);
+        }
+        .not_churn .risk-badge {
+            background: rgba(0,212,212,0.12);
+            color: #00d4d4;
+            border: 1px solid rgba(0,212,212,0.3);
+        }
+
+        .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+        .btn {
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1rem;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn-dashboard {
+            background: rgba(14,48,64,0.5);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-again {
+            background: rgba(0,212,212,0.1);
+            border: 1px solid rgba(0,212,212,0.3);
+            color: #00d4d4;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+            font-family: 'DM Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 800;
+            line-height: 2;
+            text-align: left;
+            color: #ffffff;
+        }
+        ul li {
+            margin-bottom: 8px;
+            letter-spacing: 0.03em;
+        }
+    </style>
+</head>
+
+<body class="{{ status }}">
+<div class="wrapper">
+<div class="card {{ status }}">
+
+    {% if status == 'churn' %}
+        <span class="status-icon">⚠️</span>
+    {% else %}
+        <span class="status-icon">✅</span>
+    {% endif %}
+
+    <div class="result-label">Prediction Result</div>
+    <div class="result-text">{{ result }}</div>
+
+    <div class="risk-badge">
+        {{ risk_level }} Risk Level
+    </div>
+
+    <div class="result-label">Churn Probability</div>
+    <div style="font-size:42px; font-weight:900; margin-bottom:1.5rem; color:#00d4d4; font-family:'DM Mono',monospace; letter-spacing:0.05em;">
+        {{ probability }} %
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- UPGRADE SECTION -->
+    <div class="result-label">Retention Strategy</div>
+    <ul>
+        {% for plan in upgrade_plans %}
+            <li>✔ {{ plan }}</li>
+        {% endfor %}
+    </ul>
+
+    <div class="divider"></div>
+
+    <div class="btn-group">
+        <a href="/dashboard" class="btn btn-dashboard">Dashboard</a>
+        <a href="/" class="btn btn-again">New Prediction</a>
+    </div>
+
+</div>
+</div>
+</body>
+</html>

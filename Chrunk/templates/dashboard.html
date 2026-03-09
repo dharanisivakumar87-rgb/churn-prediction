@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Churn Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020d12;
+            --card: #071a22;
+            --border: #0e3040;
+            --accent: #00d4d4;
+            --accent2: #00a8cc;
+            --high: #ff3b5c;
+            --text: #d0f0f5;
+            --muted: #3a7a8a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            background-image:
+                radial-gradient(ellipse at 10% 50%, rgba(0,212,212,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 10%, rgba(0,168,204,0.05) 0%, transparent 50%);
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);
+        }
+        .header h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; background: linear-gradient(90deg, #00d4d4, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .header p  { font-family: 'DM Mono', monospace; font-size: 1.1rem; background: linear-gradient(90deg, #ffffff, #00d4d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-top: 0.3rem; letter-spacing: 0.1em; text-transform: uppercase; }
+        .live-dot { display: flex; align-items: center; gap: 0.5rem; font-family: 'DM Mono', monospace; font-size: 1.1rem; color: var(--accent); }
+        .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.8);} }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-bottom: 1.2rem; }
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 18px; padding: 1.8rem; position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-line, #0e3040), transparent);
+        }
+        .card-label { font-family: 'DM Mono', monospace; font-size: 0.88rem; letter-spacing: 0.2em; text-transform: uppercase; background: linear-gradient(90deg, #00d4d4, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 1rem; }
+        .stat-value { font-size: 3.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+        .stat-sub   { font-family: 'DM Mono', monospace; font-size: 0.92rem; background: linear-gradient(90deg, #ffffff, #00d4d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-top: 0.5rem; }
+        .stat-badge { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 100px; font-family: 'DM Mono', monospace; font-size: 0.88rem; margin-top: 0.8rem; }
+
+        .bottom-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.2rem; }
+
+        .donut-wrap { display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem; }
+        .legend-item { display: flex; align-items: center; gap: 0.6rem; font-family: 'DM Mono', monospace; font-size: 1.1rem; margin-bottom: 0.8rem; }
+        .legend-dot  { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+        .legend-val  { font-weight: 700; font-size: 1.1rem; font-family: 'Syne', sans-serif; }
+
+        .meter-row { margin-bottom: 1rem; }
+        .meter-meta { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 0.9rem; background: linear-gradient(90deg, #ffffff, #00d4d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.3rem; }
+        .meter-track { height: 10px; background: #03111a; border-radius: 100px; overflow: hidden; }
+        .meter-fill  { height: 100%; border-radius: 100px; transition: width 1.8s cubic-bezier(0.16,1,0.3,1); }
+
+        .score-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .big-score  { font-size: 4.5rem; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+        .score-desc { font-family: 'DM Mono', monospace; font-size: 0.9rem; background: linear-gradient(90deg, #00d4d4, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.4rem; }
+
+        .back-btn {
+            display: inline-block; margin-top: 1.5rem; padding: 0.7rem 1.5rem;
+            background: rgba(0,212,212,0.1); border: 1px solid rgba(0,212,212,0.3);
+            color: var(--accent); border-radius: 100px; font-family: 'DM Mono', monospace;
+            font-size: 1.1rem; letter-spacing: 0.1em; text-decoration: none;
+            text-transform: uppercase; transition: all 0.2s;
+        }
+        .back-btn:hover { background: rgba(0,212,212,0.18); border-color: var(--accent); }
+
+        /* ===== RESET BUTTON - only new addition ===== */
+        .reset-btn {
+            display: inline-block; margin-top: 0.6rem; padding: 0.6rem 1.5rem;
+            background: rgba(255,59,92,0.08); border: 1px solid rgba(255,59,92,0.25);
+            color: #ff3b5c; border-radius: 100px; font-family: 'DM Mono', monospace;
+            font-size: 0.9rem; letter-spacing: 0.1em; text-decoration: none;
+            text-transform: uppercase; transition: all 0.2s;
+        }
+        .reset-btn:hover { background: rgba(255,59,92,0.2); border-color: #ff3b5c; }
+        /* ============================================ */
+
+        .divider { height: 1px; background: var(--border); margin: 1.2rem 0; }
+
+        @media (max-width: 900px) { .stat-grid { grid-template-columns: 1fr 1fr; } .bottom-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 600px) { .stat-grid { grid-template-columns: 1fr; } body { padding: 1rem; } .donut-wrap { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1>&#128202; Churn Risk Dashboard</h1>
+            <p>Telco Customer Intelligence &middot; Real-time Predictions</p>
+        </div>
+        <div class="live-dot"><div class="dot"></div> LIVE</div>
+    </div>
+
+    <div class="stat-grid">
+        <div class="card" style="--accent-line:#0e3040;">
+            <div class="card-label">Total Predictions</div>
+            <div class="stat-value">{{ total | default(0) }}</div>
+            <div class="stat-sub">Customers Analyzed</div>
+            <div class="stat-badge" style="background:rgba(14,48,64,0.5);color:#3a7a8a;">ALL TIME</div>
+        </div>
+        <div class="card" style="--accent-line:#ff3b5c;">
+            <div class="card-label">Will Churn</div>
+            <div class="stat-value" style="color:#ff3b5c;">{{ churn | default(0) }}</div>
+            <div class="stat-sub">High Risk Customers</div>
+            <div class="stat-badge" style="background:rgba(255,59,92,0.15);color:#ff3b5c;">&#9888; ACTION NEEDED</div>
+        </div>
+        <div class="card" style="--accent-line:#00d4d4;">
+            <div class="card-label">Will Stay</div>
+            <div class="stat-value" style="color:#00d4d4;">{{ not_churn | default(0) }}</div>
+            <div class="stat-sub">Safe Customers</div>
+            <div class="stat-badge" style="background:rgba(0,212,212,0.12);color:#00d4d4;">&#10003; STABLE</div>
+        </div>
+    </div>
+
+    <div class="bottom-grid">
+
+        <div class="card">
+            <div class="card-label">Churn Rate Breakdown</div>
+            <div class="donut-wrap">
+                <svg width="130" height="130" viewBox="0 0 130 130" style="flex-shrink:0;">
+                    <circle cx="65" cy="65" r="50" fill="none" stroke="#03111a" stroke-width="18"/>
+                    <circle cx="65" cy="65" r="50" fill="none" stroke="#ff3b5c" stroke-width="18"
+                        stroke-dasharray="0 314" id="churnArc" stroke-linecap="round"
+                        style="transform:rotate(-90deg);transform-origin:65px 65px;transition:stroke-dasharray 1.5s cubic-bezier(0.16,1,0.3,1);"/>
+                    <circle cx="65" cy="65" r="50" fill="none" stroke="#00d4d4" stroke-width="18"
+                        stroke-dasharray="0 314" id="safeArc" stroke-linecap="round"
+                        style="transform:rotate(-90deg);transform-origin:65px 65px;transition:stroke-dasharray 1.5s cubic-bezier(0.16,1,0.3,1) 0.2s;"/>
+                    <text x="65" y="58" text-anchor="middle" fill="#d0f0f5" font-size="22" font-weight="800" font-family="Syne,sans-serif" id="donutPct">0%</text>
+                    <text x="65" y="73" text-anchor="middle" fill="#3a7a8a" font-size="10" font-family="DM Mono,monospace">CHURN RATE</text>
+                </svg>
+                <div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#ff3b5c;"></div>
+                        <div>
+                            <div style="background:linear-gradient(90deg,#00d4d4,#ffffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:0.82rem;font-weight:700;">CHURNED</div>
+                            <div class="legend-val" style="color:#ff3b5c;">{{ churn | default(0) }}</div>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#00d4d4;"></div>
+                        <div>
+                            <div style="background:linear-gradient(90deg,#00d4d4,#ffffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:0.82rem;font-weight:700;">RETAINED</div>
+                            <div class="legend-val" style="color:#00d4d4;">{{ not_churn | default(0) }}</div>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#0e3040;"></div>
+                        <div>
+                            <div style="background:linear-gradient(90deg,#00d4d4,#ffffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:0.82rem;font-weight:700;">TOTAL</div>
+                            <div class="legend-val">{{ total | default(0) }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="card-label" style="margin-bottom:1rem;">Key Churn Drivers</div>
+
+            <div class="meter-row">
+                <div class="meter-meta"><span>Month-to-Month Contract</span><span style="color:var(--text)">High</span></div>
+                <div class="meter-track"><div class="meter-fill" id="bar1" style="width:0%;background:linear-gradient(90deg,#00a8cc,#ff3b5c);"></div></div>
+            </div>
+            <div class="meter-row">
+                <div class="meter-meta"><span>Electronic Check Payment</span><span style="color:var(--text)">Medium</span></div>
+                <div class="meter-track"><div class="meter-fill" id="bar2" style="width:0%;background:linear-gradient(90deg,#00a8cc,#f5a623);"></div></div>
+            </div>
+            <div class="meter-row">
+                <div class="meter-meta"><span>Fiber Optic Internet</span><span style="color:var(--text)">Medium</span></div>
+                <div class="meter-track"><div class="meter-fill" id="bar3" style="width:0%;background:linear-gradient(90deg,#00d4d4,#00a8cc);"></div></div>
+            </div>
+            <div class="meter-row">
+                <div class="meter-meta"><span>Short Tenure (&lt;6 months)</span><span style="color:var(--text)">High</span></div>
+                <div class="meter-track"><div class="meter-fill" id="bar4" style="width:0%;background:linear-gradient(90deg,#00a8cc,#ff3b5c);"></div></div>
+            </div>
+            <div class="meter-row">
+                <div class="meter-meta"><span>No Tech Support</span><span style="color:var(--text)">Low</span></div>
+                <div class="meter-track"><div class="meter-fill" id="bar5" style="width:0%;background:linear-gradient(90deg,#00d4d4,#00a8cc);"></div></div>
+            </div>
+        </div>
+
+        <div class="card score-card">
+            <div class="card-label">Overall Churn Risk Score</div>
+            <svg width="160" height="160" viewBox="0 0 160 160" style="margin-bottom:1rem;">
+                <circle cx="80" cy="80" r="65" fill="none" stroke="#03111a" stroke-width="14"/>
+                <circle cx="80" cy="80" r="65" fill="none" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="0 408" id="scoreRing"
+                    style="transform:rotate(-90deg);transform-origin:80px 80px;transition:stroke-dasharray 2s cubic-bezier(0.16,1,0.3,1) 0.3s;"/>
+                <text x="80" y="72" text-anchor="middle" fill="#d0f0f5" font-size="34" font-weight="800"
+                    font-family="Syne,sans-serif" id="ringNum">0</text>
+                <text x="80" y="88" text-anchor="middle" fill="#3a7a8a" font-size="11"
+                    font-family="DM Mono,monospace">/100 RISK SCORE</text>
+            </svg>
+
+            <div class="big-score" id="bigScore" style="color:#00d4d4;">0</div>
+            <div class="score-desc" id="scoreDesc">CALCULATING...</div>
+
+            <div style="width:100%;margin-top:1.5rem;">
+                <div class="meter-track" style="height:8px;">
+                    <div class="meter-fill" id="overallBar" style="width:0%;background:linear-gradient(90deg,#00d4d4,#00a8cc,#ff3b5c);"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:0.82rem;background:linear-gradient(90deg,#ffffff,#00d4d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:700;margin-top:0.4rem;">
+                    <span>SAFE</span><span>MODERATE</span><span>CRITICAL</span>
+                </div>
+            </div>
+            <a href="/" class="back-btn">+ New Prediction</a>
+
+            <!-- ONLY NEW ADDITION: Reset History button -->
+            <a href="/reset" class="reset-btn"
+               onclick="return confirm('Reset all prediction history?')">
+               &#128465; Reset History
+            </a>
+
+        </div>
+    </div>
+
+    <script>
+        var total        = Number("{{ total | default(0) }}");
+        var churn        = Number("{{ churn | default(0) }}");
+        var notChurn     = Number("{{ not_churn | default(0) }}");
+        var churnPercent = Number("{{ churn_percent | default(0) }}");
+        var riskScore    = Math.round(churnPercent);
+
+        function scoreColor(s) { return s >= 60 ? '#ff3b5c' : s >= 35 ? '#f5a623' : '#00d4d4'; }
+        function scoreLabel(s) { return s >= 60 ? 'HIGH RISK - IMMEDIATE ACTION' : s >= 35 ? 'MODERATE RISK - MONITOR' : 'LOW RISK - STABLE'; }
+
+        var ring = document.getElementById('scoreRing');
+        ring.setAttribute('stroke', scoreColor(riskScore));
+
+        window.addEventListener('load', function() {
+            var circ = 2 * 3.14159 * 50;
+            if (total > 0) {
+                var cd = (churn / total) * circ;
+                var sd = (notChurn / total) * circ;
+                setTimeout(function() {
+                    document.getElementById('churnArc').style.strokeDasharray = cd + ' ' + circ;
+                    var sa = document.getElementById('safeArc');
+                    sa.style.strokeDasharray  = sd + ' ' + circ;
+                    sa.style.strokeDashoffset = -cd;
+                    document.getElementById('donutPct').textContent = churnPercent + '%';
+                }, 300);
+            }
+
+            var ringCirc = 2 * 3.14159 * 65;
+            setTimeout(function() {
+                ring.style.strokeDasharray = (riskScore / 100 * ringCirc) + ' ' + ringCirc;
+            }, 400);
+
+            var curr = 0; var step = Math.ceil(riskScore / 40) || 1;
+            var timer = setInterval(function() {
+                curr += step;
+                if (curr >= riskScore) { curr = riskScore; clearInterval(timer); }
+                document.getElementById('bigScore').textContent = curr;
+                document.getElementById('ringNum').textContent  = curr;
+            }, 40);
+
+            document.getElementById('bigScore').style.color = scoreColor(riskScore);
+            document.getElementById('scoreDesc').textContent = scoreLabel(riskScore);
+            document.getElementById('scoreDesc').style.color = scoreColor(riskScore);
+
+            setTimeout(function() { document.getElementById('overallBar').style.width = riskScore + '%'; }, 300);
+
+            var bars = [['bar1',88],['bar2',72],['bar3',65],['bar4',80],['bar5',40]];
+            bars.forEach(function(b, i) {
+                setTimeout(function() { document.getElementById(b[0]).style.width = b[1] + '%'; }, 400 + i * 100);
+            });
+        });
+    </script>
+</body>
+</html>

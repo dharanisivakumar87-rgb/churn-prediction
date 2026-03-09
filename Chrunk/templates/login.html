@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Churn Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="login-container">
+    <div class="login-box">
+        <h2>Admin Login</h2>
+
+        {% if error %}
+            <p style="color: red; font-weight: bold;">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" autocomplete="off">
+
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Enter Username" required autocomplete="off">
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter Password" required autocomplete="new-password">
+
+            <button type="submit">Login</button>
+
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
